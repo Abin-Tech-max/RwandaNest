@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="home.html" class="logo" style="font-size:1.2rem">
+        <div class="logo-icon" style="width:28px;height:28px;font-size:0.85rem">🏨</div>
+        Rwanda<span>Nest</span>
+      </a>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sb-initial">G</div>
+      <div>
+        <div class="sidebar-user-name" id="sb-name">Loading...</div>
+        <div class="sidebar-role-badge">🧳 Guest</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">My Account</div>
+      <a href="#" class="sidebar-link active" data-panel="bookings">📅 My Bookings</a>
+      <a href="#" class="sidebar-link" data-panel="favorites">❤️ Favorites</a>
+      <a href="#" class="sidebar-link" data-panel="reviews">⭐ My Reviews</a>
+      <a href="#" class="sidebar-link" data-panel="notifications">🔔 Notifications</a>
+      <a href="#" class="sidebar-link" data-panel="profile">👤 Profile Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-logout" id="logout-btn">🚪 Logout</div>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <div class="dash-topbar">
+      <div class="dash-page-title" id="dash-page-title">My Bookings</div>
+      <div class="dash-topbar-actions">
+        <a href="search.html" class="btn btn--primary btn--sm">🔍 Find Properties</a>
+      </div>
+    </div>
+    <div class="dash-content">
+
+      <!-- BOOKINGS -->
+      <div id="panel-bookings">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">My Bookings</span></div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Property</th><th>Check-in</th><th>Check-out</th><th>Guests</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="user-bookings-tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAVORITES -->
+      <div id="panel-favorites" style="display:none">
+        <div class="properties-grid" id="favorites-grid">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div id="panel-notifications" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">Notifications</span>
+            <button class="btn btn--outline btn--sm" id="mark-all-read">Mark All Read</button>
+          </div>
+          <div class="dash-card-body" id="notifications-list">Loading...</div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="panel-profile" style="display:none">
+        <div class="upload-form" style="max-width:500px">
+          <h2 style="font-family:var(--font-display);margin-bottom:2rem">Profile Settings</h2>
+          <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" id="pf-name"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-input" id="pf-phone"></div>
+          <div class="form-group"><label class="form-label">Language</label>
+            <select class="form-input" id="pf-lang">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="rw">Kinyarwanda</option>
+              <option value="sw">Kiswahili</option>
+            </select>
+          </div>
+          <button class="btn btn--primary" id="save-profile">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div id="panel-reviews" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">My Reviews</span></div>
+          <div class="dash-card-body" id="user-reviews-list">
+            <p style="color:var(--muted)">No reviews written yet.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+// Panel switching
+document.querySelectorAll('[data-panel]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const panel = link.dataset.panel;
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('[id^="panel-"]').forEach(p => p.style.display = 'none');
+    document.getElementById(`panel-${panel}`).style.display = '';
+    document.getElementById('dash-page-title').textContent = link.textContent.trim().replace(/^[^\w]*/, '');
+    if (panel === 'favorites') loadFavorites();
+    if (panel === 'notifications') loadNotifications();
+  });
+});
+
+async function initUserDashboard() {
+  if (!isLoggedIn()) { window.location.href = 'home.html'; return; }
+  const user = App.user;
+  document.getElementById('sb-name').textContent   = user.name;
+  document.getElementById('sb-initial').textContent = user.name[0];
+  document.getElementById('pf-name').value  = user.name;
+  document.getElementById('pf-phone').value = user.phone || '';
+  document.getElementById('pf-lang').value  = user.language || 'en';
+
+  // Load bookings
+  const res = await apiGet('/bookings/my');
+  const tbody = document.getElementById('user-bookings-tbody');
+  if (res.success && res.data?.length) {
+    tbody.innerHTML = res.data.map(b => `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.75rem">
+            ${b.image_url ? `<img src="${b.image_url}" style="width:40px;height:40px;border-radius:8px;object-fit:cover">` : ''}
+            <span>${b.title}</span>
+          </div>
+        </td>
+        <td>${formatDate(b.check_in)}</td>
+        <td>${formatDate(b.check_out)}</td>
+        <td>${b.guests}</td>
+        <td>${formatCurrency(b.total_price)}</td>
+        <td><span class="status-pill ${b.status}">${b.status}</span></td>
+        <td>
+          ${b.status === 'pending' || b.status === 'confirmed' 
+            ? `<button class="btn btn--outline btn--sm" onclick="cancelBooking(${b.id})">Cancel</button>` 
+            : `<a href="room.html?id=${b.property_id}" class="btn btn--outline btn--sm">Review</a>`}
+        </td>
+      </tr>`).join('');
+  } else {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:3rem">
+      <div style="color:var(--muted)">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🏠</div>
+        <h3>No bookings yet</h3>
+        <p>Find your perfect stay in Rwanda</p>
+        <a href="search.html" class="btn btn--primary" style="margin-top:1rem">Explore Properties</a>
+      </div>
+    </td></tr>`;
+  }
+}
+
+async function cancelBooking(id) {
+  if (!confirm('Are you sure you want to cancel this booking?')) return;
+  const res = await apiPatch(`/bookings/${id}/cancel`);
+  if (res.success) { showToast('Booking cancelled', 'info'); initUserDashboard(); }
+  else showToast('Failed to cancel', 'error');
+}
+
+async function loadFavorites() {
+  const res = await apiGet('/wishlist');
+  const grid = document.getElementById('favorites-grid');
+  if (res.success && res.data?.length) {
+    grid.innerHTML = res.data.map(buildPropertyCard).join('');
+  } else {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem">❤️</div>
+      <h3>No favorites yet</h3>
+      <p>Save properties you love while browsing</p>
+      <a href="search.html" class="btn btn--primary" style="margin-top:1rem">Browse Properties</a>
+    </div>`;
+  }
+}
+
+async function loadNotifications() {
+  const res = await apiGet('/notifications');
+  const container = document.getElementById('notifications-list');
+  if (res.success && res.data?.length) {
+    container.innerHTML = res.data.map(n => `
+      <div style="display:flex;gap:1rem;padding:1rem;border-bottom:1px solid var(--border);background:${n.read_status ? 'transparent' : 'rgba(200,68,26,0.03)'}">
+        <div style="font-size:1.5rem">${{booking:'📅',review:'⭐',message:'💬',system:'🏨',promotion:'🎁'}[n.type] || '🔔'}</div>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--dark)">${n.title || n.type}</div>
+          <div style="font-size:0.85rem;color:var(--mid);margin-top:3px">${n.message}</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px">${formatDate(n.created_at)}</div>
+        </div>
+        ${!n.read_status ? `<button class="btn btn--outline btn--sm" onclick="markRead(${n.id})" style="margin-left:auto;flex-shrink:0">Mark Read</button>` : ''}
+      </div>`).join('');
+  } else {
+    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">No notifications</p>';
+  }
+}
+
+async function markRead(id) {
+  await apiPatch(`/notifications/${id}/read`);
+  loadNotifications();
+}
+
+document.getElementById('mark-all-read')?.addEventListener('click', async () => {
+  await apiPatch('/notifications/read-all');
+  loadNotifications();
+  showToast('All notifications marked as read', 'success');
+});
+
+document.getElementById('save-profile')?.addEventListener('click', async () => {
+  const res = await apiPatch('/users/profile', {
+    name:     document.getElementById('pf-name').value,
+    phone:    document.getElementById('pf-phone').value,
+    language: document.getElementById('pf-lang').value,
+  });
+  if (res.success) showToast('Profile updated!', 'success');
+  else showToast('Update failed', 'error');
+});
+
+document.addEventListener('DOMContentLoaded', initUserDashboard);
+</script>
+</body>
+</html>

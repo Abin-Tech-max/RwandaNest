@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .auth-visual {
+      background: linear-gradient(160deg, var(--green) 0%, #1A3320 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M0 0h40v40H0zm40 40h40v40H40z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .auth-visual-content { position: relative; z-index: 1; }
+    .auth-visual .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 60px; }
+    .auth-visual .brand-icon {
+      width: 44px; height: 44px; background: var(--gold);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .auth-visual .brand-name { font-family: var(--font-display); font-size: 1.6rem; color: #fff; }
+    .auth-visual .brand-name span { color: var(--gold-light); }
+    .auth-visual h2 { font-family: var(--font-display); color: #fff; font-size: 2.4rem; line-height: 1.2; margin-bottom: 20px; }
+    .auth-visual h2 em { font-style: italic; color: var(--gold-light); }
+    .auth-visual p { color: rgba(255,255,255,.65); font-size: 1rem; line-height: 1.7; max-width: 380px; }
+    .auth-visual .features-list { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+    .auth-visual .feature { display: flex; align-items: center; gap: 14px; color: rgba(255,255,255,.8); font-size: .9rem; }
+    .auth-visual .feature-dot { width: 32px; height: 32px; border-radius: 50%; background: rgba(212,168,67,.2); border: 1px solid rgba(212,168,67,.4); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+
+    .auth-form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      background: var(--lighter);
+    }
+    .auth-form-wrap { width: 100%; max-width: 420px; }
+    .auth-form-wrap .form-eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; }
+    .auth-form-wrap h1 { font-family: var(--font-display); font-size: 2rem; color: var(--dark); margin-bottom: 8px; }
+    .auth-form-wrap .subtitle { color: var(--muted); font-size: .9rem; margin-bottom: 36px; }
+    .auth-form-wrap .subtitle a { color: var(--primary); font-weight: 600; }
+
+    .role-tabs { display: flex; gap: 4px; background: var(--light); border-radius: 50px; padding: 4px; margin-bottom: 28px; }
+    .role-tab { flex: 1; text-align: center; padding: 9px 4px; border-radius: 50px; font-size: .82rem; font-weight: 600; cursor: pointer; color: var(--muted); transition: all .2s ease; border: none; background: transparent; }
+    .role-tab.active { background: var(--white); color: var(--dark); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+    .divider span { color: var(--muted); font-size: .8rem; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .social-login { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .social-btn-full { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--white); font-size: .85rem; font-weight: 600; color: var(--dark); cursor: pointer; transition: all .2s; }
+    .social-btn-full:hover { border-color: var(--dark); background: var(--light); }
+
+    .form-input-group { position: relative; }
+    .form-input-group .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1rem; pointer-events: none; }
+    .form-input-group input { padding-left: 42px; }
+    .input-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1rem; color: var(--muted); }
+
+    .remember-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .remember-check { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--mid); cursor: pointer; }
+    .remember-check input { accent-color: var(--primary); }
+    .forgot-link { font-size: .85rem; color: var(--primary); font-weight: 600; }
+    .forgot-link:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-visual { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="auth-page">
+
+  <!-- Visual Side -->
+  <div class="auth-visual">
+    <div class="auth-visual-content">
+      <div class="brand">
+        <div class="brand-icon">🏡</div>
+        <div class="brand-name">Rwanda<span>Nest</span></div>
+      </div>
+      <h2>Discover <em>Rwanda's</em> finest places to stay</h2>
+      <p>Join thousands of travelers who have found their perfect stay across Rwanda's breathtaking landscapes.</p>
+      <div class="features-list">
+        <div class="feature"><div class="feature-dot">🏨</div> 500+ verified properties nationwide</div>
+        <div class="feature"><div class="feature-dot">🔒</div> Secure booking & payment system</div>
+        <div class="feature"><div class="feature-dot">⭐</div> Genuine reviews from real guests</div>
+        <div class="feature"><div class="feature-dot">📱</div> Manage bookings from anywhere</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Side -->
+  <div class="auth-form-panel">
+    <div class="auth-form-wrap">
+      <p class="form-eyebrow">Welcome back</p>
+      <h1>Sign in to your account</h1>
+      <p class="subtitle">Don't have an account? <a href="register.html">Create one free</a></p>
+
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="user">🧳 Guest</button>
+        <button class="role-tab" data-role="company">🏢 Host</button>
+        <button class="role-tab" data-role="admin">🛡️ Admin</button>
+      </div>
+
+      <div class="social-login">
+        <button class="social-btn-full">🌐 Google</button>
+        <button class="social-btn-full">📘 Facebook</button>
+      </div>
+      <div class="divider"><span>or continue with email</span></div>
+
+      <form id="login-form">
+        <input type="hidden" id="login-role" value="user">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <div class="form-input-group">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="login-email" placeholder="you@example.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="form-input-group">
+            <span class="input-icon">🔑</span>
+            <input type="password" id="login-password" placeholder="Your password" required>
+            <button type="button" class="input-toggle" onclick="togglePass(this)">👁️</button>
+          </div>
+        </div>
+        <div class="remember-row">
+          <label class="remember-check">
+            <input type="checkbox"> Remember me
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn--primary w-full btn--lg">Sign In →</button>
+      </form>
+
+      <p style="text-align:center;margin-top:24px;font-size:.8rem;color:var(--muted);">
+        By signing in, you agree to our <a href="#" style="color:var(--primary)">Terms</a> & <a href="#" style="color:var(--primary)">Privacy Policy</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/main.js"></script>
+<script>
+  // Role tabs
+  document.querySelectorAll('.role-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('login-role').value = tab.dataset.role;
+    });
+  });
+
+  function togglePass(btn) {
+    const input = btn.previousElementSibling;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁️' : '🙈';
+  }
+
+  // Redirect if already logged in
+  if (isLoggedIn()) {
+    const role = App.user?.role;
+    if (role === 'admin') window.location.href = 'admin-dashboard.html';
+    else if (role === 'company') window.location.href = 'host-dashboard.html';
+    else window.location.href = 'user-dashboard.html';
+  }
+</script>
+</body>
+</html>

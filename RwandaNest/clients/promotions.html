@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Special Offers — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .promos-hero { background: linear-gradient(135deg, #C8441A 0%, #6B1E08 60%, #9C3010 100%); padding: 64px 0; color: #fff; text-align: center; }
+    .promos-hero h1 { font-family: var(--font-display); font-size: 2.5rem; margin-bottom: 12px; }
+    .promos-hero p { font-size: 1.1rem; opacity: .8; }
+    .promos-body { padding: 56px 0; }
+    .promos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .promo-card {
+      background: var(--white); border-radius: var(--radius-lg); overflow: hidden;
+      border: 1px solid var(--border); transition: all .25s; cursor: pointer;
+    }
+    .promo-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .promo-image { position: relative; height: 200px; overflow: hidden; }
+    .promo-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+    .promo-card:hover .promo-image img { transform: scale(1.07); }
+    .discount-badge {
+      position: absolute; top: 16px; left: 16px;
+      background: var(--primary); color: #fff;
+      padding: 6px 14px; border-radius: 50px;
+      font-size: .8rem; font-weight: 800;
+    }
+    .promo-body { padding: 20px; }
+    .promo-title { font-family: var(--font-display); font-size: 1.15rem; color: var(--dark); margin-bottom: 8px; }
+    .promo-meta { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); margin-bottom: 16px; }
+    .promo-meta span { display: flex; align-items: center; gap: 4px; }
+    .promo-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--border); }
+    .promo-price .original { text-decoration: line-through; color: var(--muted); font-size: .85rem; }
+    .promo-price .discounted { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+    .countdown { background: var(--light); border-radius: var(--radius-sm); padding: 6px 12px; font-size: .75rem; font-weight: 600; color: var(--mid); }
+  </style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="container"><div class="nav-inner">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon">🏡</span><span class="brand-name">Rwanda<span class="brand-accent">Nest</span></span></a>
+    <div class="nav-links"><a href="home.html">Home</a><a href="search.html">Explore</a><a href="promotions.html" class="active">Offers</a></div>
+    <div class="nav-actions">
+      <a href="login.html" id="nav-login" class="btn btn--outline btn--sm">Sign In</a>
+      <a href="register.html" id="nav-register" class="btn btn--primary btn--sm">Join Free</a>
+    </div>
+  </div></div>
+</nav>
+
+<div class="promos-hero">
+  <div class="container">
+    <div style="font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:12px;">🎁 Limited Time</div>
+    <h1>Special Offers & Deals</h1>
+    <p>Exclusive discounts on Rwanda's top-rated accommodations</p>
+  </div>
+</div>
+
+<div class="promos-body">
+  <div class="container">
+    <div class="promos-grid" id="promos-grid">
+      <div class="skeleton" style="height:340px;border-radius:22px;"></div>
+      <div class="skeleton" style="height:340px;border-radius:22px;"></div>
+      <div class="skeleton" style="height:340px;border-radius:22px;"></div>
+    </div>
+    <div id="empty-promos" class="empty-state" style="display:none;">
+      <div class="empty-icon">🏷️</div>
+      <h3>No active promotions</h3>
+      <p>Check back soon for amazing deals on Rwanda's best accommodations.</p>
+      <a href="search.html" class="btn btn--primary">Browse All Properties</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const grid = document.getElementById('promos-grid');
+    const empty = document.getElementById('empty-promos');
+    const res = await apiGet('/promotions');
+    if (res.success && res.data.length > 0) {
+      grid.innerHTML = res.data.map(p => {
+        const originalPrice = p.price_per_night;
+        const discountedPrice = originalPrice ? (originalPrice * (1 - p.discount_percent / 100)) : null;
+        return `
+        <div class="promo-card" onclick="window.location.href='room.html?id=${p.property_id}'">
+          <div class="promo-image">
+            <img src="${p.image_url || 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600'}" alt="${p.title}">
+            <div class="discount-badge">-${p.discount_percent}% OFF</div>
+          </div>
+          <div class="promo-body">
+            <div class="promo-title">${p.title || p.property_title}</div>
+            <div class="promo-meta">
+              <span>📅 Valid until ${new Date(p.valid_until).toLocaleDateString()}</span>
+              <span>🏨 ${p.property_title || 'Property'}</span>
+            </div>
+            <div class="promo-footer">
+              <div class="promo-price">
+                ${originalPrice ? `<div class="original">RWF ${Number(originalPrice).toLocaleString()}/night</div>` : ''}
+                ${discountedPrice ? `<div class="discounted">RWF ${Number(discountedPrice).toLocaleString()}/night</div>` : '<div class="discounted">Special Price</div>'}
+              </div>
+              <a href="booking.html?id=${p.property_id}" class="btn btn--primary btn--sm" onclick="event.stopPropagation()">Book Now</a>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    } else {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>

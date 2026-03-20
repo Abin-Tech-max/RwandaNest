@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RwandaNest — Find Your Perfect Stay in Rwanda</title>
+  <meta name="description" content="Discover and book amazing accommodations across Rwanda. Guest houses, hotels, apartments & villas.">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Home-specific extras */
+    .features-strip {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+    .features-list {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--mid);
+    }
+    .feature-item span:first-child { font-size: 1.2rem; }
+
+    .cta-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, #6B1E08 100%);
+      color: var(--white);
+      text-align: center;
+      padding: 5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .cta-banner h2 { color: var(--white); margin-bottom: 1rem; position: relative; }
+    .cta-banner p { color: rgba(255,255,255,0.8); max-width: 500px; margin: 0 auto 2rem; position: relative; }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+
+    .host-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2rem;
+      counter-reset: steps;
+    }
+    .step-card {
+      text-align: center;
+      counter-increment: steps;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+    .step-card::before {
+      content: counter(steps);
+      font-family: var(--font-display);
+      font-size: 4rem;
+      font-weight: 700;
+      color: rgba(200,68,26,0.08);
+      position: absolute;
+      top: -0.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      line-height: 1;
+      z-index: 0;
+    }
+    .step-icon { font-size: 2rem; margin-bottom: 1rem; position: relative; z-index: 1; }
+    .step-title { font-size: 1.05rem; font-weight: 600; color: var(--dark); margin-bottom: 0.5rem; position: relative; z-index: 1; }
+    .step-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; position: relative; z-index: 1; }
+
+    .promo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    .promo-card {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .promo-card:last-child {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+      color: var(--white);
+    }
+    .promo-discount {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .promo-desc { font-size: 0.9rem; margin-bottom: 1.5rem; opacity: 0.85; }
+    @media (max-width: 640px) { .promo-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ────────────────────────────────────────────── -->
+<nav class="navbar navbar--transparent" id="main-navbar">
+  <a href="home.html" class="logo">
+    <div class="logo-icon">🏨</div>
+    Rwanda<span>Nest</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="search.html">Properties</a></li>
+    <li><a href="#locations">Locations</a></li>
+    <li><a href="#how-it-works">For Hosts</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <select class="lang-select">
+      <option value="en">🇬🇧 EN</option>
+      <option value="fr">🇫🇷 FR</option>
+      <option value="rw">🇷🇼 RW</option>
+      <option value="sw">🇹🇿 SW</option>
+    </select>
+    <button class="btn btn--ghost btn--sm" id="nav-login" data-modal-open="auth-modal">Log in</button>
+    <button class="btn btn--gold btn--sm" id="nav-register" data-modal-open="auth-modal">Register</button>
+    <div id="nav-profile" style="display:none;align-items:center;gap:0.75rem">
+      <a href="user-dashboard.html" class="btn btn--ghost btn--sm">
+        👤 <span class="nav-user-name"></span>
+      </a>
+    </div>
+    <div class="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ──────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Rwanda's #1 Accommodation Platform
+    </div>
+
+    <h1>Find Your Perfect <em>Stay</em> in Rwanda</h1>
+    <p class="hero-subtitle">
+      From cozy guest houses in Kigali to luxury villas by Lake Kivu — discover over 500+ verified properties across Rwanda.
+    </p>
+
+    <!-- Search Card -->
+    <form class="search-card" id="main-search-form">
+      <div class="search-field">
+        <label>📍 Where</label>
+        <input type="text" id="search-location" placeholder="Kigali, Musanze, Rubavu..." autocomplete="off">
+      </div>
+      <div class="search-field">
+        <label>📅 Check-in</label>
+        <input type="date" id="search-checkin">
+      </div>
+      <div class="search-field">
+        <label>📅 Check-out</label>
+        <input type="date" id="search-checkout">
+      </div>
+      <div class="search-field">
+        <label>👥 Guests</label>
+        <select id="search-guests">
+          <option value="1">1 guest</option>
+          <option value="2" selected>2 guests</option>
+          <option value="3">3 guests</option>
+          <option value="4">4 guests</option>
+          <option value="5">5+ guests</option>
+        </select>
+      </div>
+      <button type="submit" class="search-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Search
+      </button>
+    </form>
+
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">500+</div>
+        <div class="hero-stat-label">Properties</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">50+</div>
+        <div class="hero-stat-label">Cities</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">10K+</div>
+        <div class="hero-stat-label">Happy Guests</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">4.8★</div>
+        <div class="hero-stat-label">Avg Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── FEATURES STRIP ────────────────────────────────────── -->
+<div class="features-strip">
+  <div class="container">
+    <div class="features-list">
+      <div class="feature-item"><span>✅</span> Verified Properties</div>
+      <div class="feature-item"><span>💳</span> Secure Payments</div>
+      <div class="feature-item"><span>🔒</span> Free Cancellation</div>
+      <div class="feature-item"><span>🗺️</span> Map Search</div>
+      <div class="feature-item"><span>📱</span> 24/7 Support</div>
+      <div class="feature-item"><span>🌍</span> 4 Languages</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CATEGORIES ────────────────────────────────────────── -->
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <div class="categories-row">
+      <button class="cat-pill active" data-type="">
+        <span class="cat-icon">🏠</span> All
+      </button>
+      <button class="cat-pill" data-type="guest_house">
+        <span class="cat-icon">🏡</span> Guest Houses
+      </button>
+      <button class="cat-pill" data-type="hotel">
+        <span class="cat-icon">🏨</span> Hotels
+      </button>
+      <button class="cat-pill" data-type="apartment">
+        <span class="cat-icon">🏢</span> Apartments
+      </button>
+      <button class="cat-pill" data-type="villa">
+        <span class="cat-icon">🌴</span> Villas
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURED PROPERTIES ───────────────────────────────── -->
+<section class="section" id="featured">
+  <div class="container">
+    <div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div class="section-eyebrow">Featured Stays</div>
+        <h2 class="section-title">Handpicked for You</h2>
+        <p class="section-subtitle">Exceptional properties, verified and loved by our guests.</p>
+      </div>
+      <a href="search.html" class="btn btn--outline" style="flex-shrink:0">View All →</a>
+    </div>
+    <div class="properties-grid" id="featured-grid">
+      <!-- Loaded via JS -->
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── POPULAR LOCATIONS ──────────────────────────────────── -->
+<section class="section" id="locations" style="background:var(--white)">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">Top Destinations</div>
+      <h2 class="section-title">Popular Cities</h2>
+      <p class="section-subtitle">From the vibrant capital to the serene lake shores.</p>
+    </div>
+    <div class="cities-grid">
+      <div class="city-card" onclick="window.location.href='search.html?city=Kigali'">
+        <img src="https://images.unsplash.com/photo-1611348586804-61bf6c080437?w=800" alt="Kigali">
+        <div class="city-overlay">
+          <div class="city-name">Kigali</div>
+          <div class="city-count">200+ properties</div>
+        </div>
+      </div>
+      <div class="city-card" onclick="window.location.href='search.html?city=Musanze'">
+        <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?w=600" alt="Musanze">
+        <div class="city-overlay">
+          <div class="city-name">Musanze</div>
+          <div class="city-count">85+ properties</div>
+        </div>
+      </div>
+      <div class="city-card" onclick="window.location.href='search.html?city=Rubavu'">
+        <img src="https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=600" alt="Lake Kivu">
+        <div class="city-overlay">
+          <div class="city-name">Rubavu</div>
+          <div class="city-count">60+ properties</div>
+        </div>
+      </div>
+      <div class="city-card" onclick="window.location.href='search.html?city=Huye'">
+        <img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600" alt="Huye">
+        <div class="city-overlay">
+          <div class="city-name">Huye</div>
+          <div class="city-count">40+ properties</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROMOTIONS ─────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">Special Offers</div>
+      <h2 class="section-title">Deals Not to Miss</h2>
+    </div>
+    <div class="promo-grid">
+      <div class="promo-card">
+        <div class="promo-discount">30% OFF</div>
+        <div class="promo-desc">Early bird bookings for December holidays. Use code <strong>NEST30</strong></div>
+        <a href="search.html" class="btn btn--outline btn--sm" style="border-color:var(--dark);color:var(--dark)">Browse Deals</a>
+      </div>
+      <div class="promo-card">
+        <div class="promo-discount" style="color:var(--white)">FREE Night</div>
+        <div class="promo-desc" style="color:rgba(255,255,255,0.85)">Stay 3 nights, pay for 2 at selected villas and guest houses.</div>
+        <a href="search.html?type=villa" class="btn btn--ghost btn--sm">View Villas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY RWANDANEST ─────────────────────────────────────── -->
+<section class="section" style="background:var(--white)">
+  <div class="container">
+    <div class="section-header text-center" style="max-width:600px;margin-inline:auto">
+      <div class="section-eyebrow">Why Choose Us</div>
+      <h2 class="section-title">The RwandaNest Difference</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon">✅</div>
+        <div class="why-title">Verified Properties</div>
+        <div class="why-desc">Every property is manually verified by our team for quality and accuracy.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">💳</div>
+        <div class="why-title">Secure Payments</div>
+        <div class="why-desc">Pay safely via MoMo, card or cash. Your money is protected until check-in.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🗺️</div>
+        <div class="why-title">Map Search</div>
+        <div class="why-desc">Find properties by location on an interactive map of Rwanda.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">⭐</div>
+        <div class="why-title">Real Reviews</div>
+        <div class="why-desc">Genuine reviews from verified guests. No fake ratings, ever.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">📱</div>
+        <div class="why-title">24/7 Support</div>
+        <div class="why-desc">Our support team is available around the clock via chat and phone.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🔄</div>
+        <div class="why-title">Easy Cancellation</div>
+        <div class="why-desc">Flexible cancellation policies available on most properties.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOR HOSTS ──────────────────────────────────────────── -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="section-eyebrow">For Hosts</div>
+        <h2 class="section-title">List Your Property</h2>
+        <p class="section-subtitle">Join hundreds of hosts earning income through RwandaNest.</p>
+      </div>
+      <a href="register.html?role=company" class="btn btn--primary">Start Hosting</a>
+    </div>
+    <div class="host-steps">
+      <div class="step-card">
+        <div class="step-icon">📝</div>
+        <div class="step-title">Register Company</div>
+        <div class="step-desc">Create your host account and verify your business in minutes.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">🏠</div>
+        <div class="step-title">List Property</div>
+        <div class="step-desc">Upload photos, set pricing, and describe your space beautifully.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">📅</div>
+        <div class="step-title">Receive Bookings</div>
+        <div class="step-desc">Get instant notifications when guests book your property.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">💰</div>
+        <div class="step-title">Earn Income</div>
+        <div class="step-desc">Receive payments directly with transparent commission rates.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ───────────────────────────────────────── -->
+<section class="section testimonials-bg">
+  <div class="container">
+    <div class="section-header text-center" style="max-width:600px;margin-inline:auto">
+      <div class="section-eyebrow" style="color:var(--gold);justify-content:center">Guest Stories</div>
+      <h2 class="section-title" style="color:var(--white)">What Our Guests Say</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Found an incredible villa near the Volcanoes with breathtaking views. The host was amazing and the booking process was seamless."</p>
+        <div class="testimonial-author">
+          <img src="https://i.pravatar.cc/42?img=1" alt="Sarah" class="testimonial-avatar">
+          <div>
+            <div class="testimonial-name">Sarah M.</div>
+            <div class="testimonial-from">Kigali, Rwanda</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"RwandaNest made my business trip to Kigali stress-free. Excellent apartment right in Kimihurura with everything I needed."</p>
+        <div class="testimonial-author">
+          <img src="https://i.pravatar.cc/42?img=11" alt="James" class="testimonial-avatar">
+          <div>
+            <div class="testimonial-name">James O.</div>
+            <div class="testimonial-from">Nairobi, Kenya</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★☆</div>
+        <p class="testimonial-text">"Lake Kivu sunset from our hotel room was unforgettable. Will definitely use RwandaNest again for my next visit to Rwanda."</p>
+        <div class="testimonial-author">
+          <img src="https://i.pravatar.cc/42?img=5" alt="Marie" class="testimonial-avatar">
+          <div>
+            <div class="testimonial-name">Marie D.</div>
+            <div class="testimonial-from">Paris, France</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BANNER ─────────────────────────────────────────── -->
+<div class="cta-banner">
+  <h2>Ready to Explore Rwanda?</h2>
+  <p>Join thousands of travelers who trust RwandaNest for their perfect accommodation in the Land of a Thousand Hills.</p>
+  <div class="cta-actions">
+    <a href="search.html" class="btn btn--gold btn--lg">🔍 Search Properties</a>
+    <button class="btn btn--ghost btn--lg" data-modal-open="auth-modal">Create Free Account</button>
+  </div>
+</div>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-icon">🏨</div>
+          Rwanda<span>Nest</span>
+        </div>
+        <p class="footer-desc">Rwanda's premier accommodation platform. Discover the best places to stay across the Land of a Thousand Hills.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn">𝕏</a>
+          <a href="#" class="social-btn">f</a>
+          <a href="#" class="social-btn">in</a>
+          <a href="#" class="social-btn">▶</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-heading">Explore</div>
+        <ul class="footer-links">
+          <li><a href="search.html">All Properties</a></li>
+          <li><a href="search.html?type=hotel">Hotels</a></li>
+          <li><a href="search.html?type=villa">Villas</a></li>
+          <li><a href="search.html?type=guest_house">Guest Houses</a></li>
+          <li><a href="search.html?type=apartment">Apartments</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Become a Host</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Support</div>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Safety Info</a></li>
+          <li><a href="#">Cancellation Policy</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 RwandaNest. All rights reserved.</span>
+      <div class="footer-langs">
+        <a href="#">English</a>
+        <a href="#">Français</a>
+        <a href="#">Kinyarwanda</a>
+        <a href="#">Kiswahili</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── AUTH MODAL ─────────────────────────────────────────── -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">Welcome to RwandaNest</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:4px">Your home away from home in Rwanda</p>
+      </div>
+      <button class="modal-close" data-modal-close="auth-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login">Sign In</button>
+        <button class="modal-tab" data-tab="register">Create Account</button>
+      </div>
+
+      <!-- Login Panel -->
+      <div id="panel-login" class="tab-panel">
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="login-email" class="form-input" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full" style="margin-top:0.5rem">Sign In</button>
+        </form>
+        <div class="form-divider">or</div>
+        <p style="text-align:center;font-size:0.82rem;color:var(--muted)">Don't have an account? <button class="modal-tab" data-tab="register" style="color:var(--primary);font-weight:600">Create one</button></p>
+      </div>
+
+      <!-- Register Panel -->
+      <div id="panel-register" class="tab-panel" style="display:none">
+        <form id="register-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="reg-name" class="form-input" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input type="tel" id="reg-phone" class="form-input" placeholder="+250...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="reg-password" class="form-input" placeholder="Min 8 characters" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">I want to</label>
+            <select id="reg-role" class="form-input">
+              <option value="user">🏠 Book accommodations (Guest)</option>
+              <option value="company">🏢 List my property (Host)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full" style="margin-top:0.5rem">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+// Load featured properties
+async function loadFeatured() {
+  const res = await apiGet('/properties/featured');
+  const grid = document.getElementById('featured-grid');
+  if (!res.success || !res.data?.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted)">No featured properties yet.</p>';
+    return;
+  }
+  grid.innerHTML = res.data.slice(0, 6).map(buildPropertyCard).join('');
+}
+
+// Category filter
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    const type = pill.dataset.type;
+    window.location.href = `search.html${type ? '?type=' + type : ''}`;
+  });
+});
+
+// Hero search
+document.getElementById('main-search-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const loc      = document.getElementById('search-location').value;
+  const checkin  = document.getElementById('search-checkin').value;
+  const checkout = document.getElementById('search-checkout').value;
+  const guests   = document.getElementById('search-guests').value;
+  window.location.href = `search.html?city=${loc}&checkin=${checkin}&checkout=${checkout}&guests=${guests}`;
+});
+
+document.addEventListener('DOMContentLoaded', loadFeatured);
+</script>
+</body>
+</html>

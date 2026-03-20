@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Properties — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { padding-top: 72px; background: var(--lighter); }
+    .search-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 2rem;
+      padding: 2rem 0;
+      align-items: start;
+    }
+    /* Filter Sidebar */
+    .filters-sidebar {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: sticky;
+      top: 88px;
+    }
+    .filters-header {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .filters-title { font-weight: 700; font-size: 0.9rem; color: var(--dark); }
+    .filters-reset { font-size: 0.78rem; color: var(--primary); cursor: pointer; font-weight: 500; }
+    .filter-section {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-section:last-child { border-bottom: none; }
+    .filter-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.8rem; }
+    .filter-check { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; cursor: pointer; font-size: 0.88rem; color: var(--mid); }
+    .filter-check input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+    .price-slider-wrap { padding-top: 0.5rem; }
+    .price-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+    }
+    .price-range-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+
+    /* Results area */
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .results-count { font-size: 0.9rem; color: var(--muted); }
+    .results-count strong { color: var(--dark); }
+
+    .sort-select {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      outline: none;
+      color: var(--dark);
+      background: var(--white);
+      cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--primary); }
+
+    .load-more-wrap { display: flex; justify-content: center; margin-top: 3rem; }
+
+    /* Mini search bar on page */
+    .page-search-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 5%;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .page-search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .page-search-input:focus { border-color: var(--primary); }
+
+    @media (max-width: 900px) {
+      .search-layout { grid-template-columns: 1fr; }
+      .filters-sidebar { position: static; display: none; }
+      .filters-sidebar.show-mobile { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar scrolled" id="main-navbar" style="position:fixed">
+  <a href="home.html" class="logo">
+    <div class="logo-icon">🏨</div>
+    Rwanda<span>Nest</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="search.html" style="color:var(--primary)">Properties</a></li>
+  </ul>
+  <div class="nav-actions">
+    <select class="lang-select">
+      <option value="en">🇬🇧 EN</option>
+      <option value="fr">🇫🇷 FR</option>
+      <option value="rw">🇷🇼 RW</option>
+      <option value="sw">🇹🇿 SW</option>
+    </select>
+    <button class="btn btn--outline btn--sm" id="nav-login" data-modal-open="auth-modal">Log in</button>
+    <button class="btn btn--primary btn--sm" id="nav-register" data-modal-open="auth-modal">Register</button>
+    <div id="nav-profile" style="display:none;align-items:center;gap:0.75rem">
+      <a href="user-dashboard.html" class="btn btn--outline btn--sm">👤 <span class="nav-user-name"></span></a>
+    </div>
+  </div>
+</nav>
+
+<!-- MINI SEARCH BAR -->
+<div class="page-search-bar">
+  <input type="text" id="filter-city" class="page-search-input filter-control" placeholder="📍 Search location...">
+  <input type="date" id="filter-checkin" class="page-search-input filter-control" style="flex:0 0 auto">
+  <input type="date" id="filter-checkout" class="page-search-input filter-control" style="flex:0 0 auto">
+  <select id="filter-guests" class="page-search-input filter-control" style="flex:0 0 auto">
+    <option value="">Any guests</option>
+    <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+  </select>
+  <button class="btn btn--primary btn--sm" onclick="document.querySelectorAll('.filter-control').forEach(()=>{})">🔍 Search</button>
+  <button class="btn btn--outline btn--sm" id="toggle-filters-mobile" style="display:none">⚙️ Filters</button>
+</div>
+
+<!-- CATEGORY PILLS -->
+<div style="background:var(--white);padding:0.75rem 5%;border-bottom:1px solid var(--border)">
+  <div class="categories-row">
+    <button class="cat-pill active" data-type="">🏠 All</button>
+    <button class="cat-pill" data-type="guest_house">🏡 Guest Houses</button>
+    <button class="cat-pill" data-type="hotel">🏨 Hotels</button>
+    <button class="cat-pill" data-type="apartment">🏢 Apartments</button>
+    <button class="cat-pill" data-type="villa">🌴 Villas</button>
+  </div>
+</div>
+
+<div class="container" style="padding-top:2rem;padding-bottom:4rem">
+  <div class="search-layout">
+
+    <!-- FILTERS -->
+    <aside class="filters-sidebar" id="filters-sidebar">
+      <div class="filters-header">
+        <span class="filters-title">⚙️ Filters</span>
+        <span class="filters-reset" id="reset-filters">Reset all</span>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label">Price per night</div>
+        <div class="price-slider-wrap">
+          <input type="range" class="price-slider" id="price-range" min="0" max="500000" step="5000" value="500000">
+          <div class="price-range-labels">
+            <span>RWF 0</span>
+            <span id="price-label">RWF 500,000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label">Property Type</div>
+        <label class="filter-check"><input type="radio" name="type" id="filter-type" value="" class="filter-control"> All types</label>
+        <label class="filter-check"><input type="radio" name="type" id="filter-type-gh" value="guest_house"> Guest House</label>
+        <label class="filter-check"><input type="radio" name="type" id="filter-type-h" value="hotel"> Hotel</label>
+        <label class="filter-check"><input type="radio" name="type" id="filter-type-a" value="apartment"> Apartment</label>
+        <label class="filter-check"><input type="radio" name="type" id="filter-type-v" value="villa"> Villa</label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label">Min Rating</div>
+        <label class="filter-check"><input type="radio" name="rating" value=""> Any rating</label>
+        <label class="filter-check"><input type="radio" name="rating" value="3"> ⭐⭐⭐ 3+</label>
+        <label class="filter-check"><input type="radio" name="rating" value="4"> ⭐⭐⭐⭐ 4+</label>
+        <label class="filter-check"><input type="radio" name="rating" value="4.5"> ⭐⭐⭐⭐⭐ 4.5+</label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label">Amenities</div>
+        <label class="filter-check"><input type="checkbox"> WiFi</label>
+        <label class="filter-check"><input type="checkbox"> Parking</label>
+        <label class="filter-check"><input type="checkbox"> Pool</label>
+        <label class="filter-check"><input type="checkbox"> Breakfast</label>
+        <label class="filter-check"><input type="checkbox"> AC</label>
+        <label class="filter-check"><input type="checkbox"> Kitchen</label>
+      </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="results-header">
+        <div class="results-count">
+          Showing <strong id="results-count">...</strong> properties
+        </div>
+        <select id="filter-sort" class="sort-select filter-control">
+          <option value="newest">Newest first</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+
+      <div class="properties-grid" id="properties-grid">
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+      </div>
+
+      <div class="load-more-wrap">
+        <button class="btn btn--outline btn--lg" id="load-more-btn" style="display:none">
+          Load More Properties
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL (shared) -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Welcome to RwandaNest</h3>
+      <button class="modal-close" data-modal-close="auth-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login">Sign In</button>
+        <button class="modal-tab" data-tab="register">Register</button>
+      </div>
+      <div id="panel-login" class="tab-panel">
+        <form id="login-form">
+          <div class="form-group"><label class="form-label">Email</label><input type="email" id="login-email" class="form-input" placeholder="you@example.com" required></div>
+          <div class="form-group"><label class="form-label">Password</label><input type="password" id="login-password" class="form-input" placeholder="••••••••" required></div>
+          <button type="submit" class="btn btn--primary btn--full">Sign In</button>
+        </form>
+      </div>
+      <div id="panel-register" class="tab-panel" style="display:none">
+        <form id="register-form">
+          <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="reg-name" class="form-input" required></div>
+          <div class="form-group"><label class="form-label">Email</label><input type="email" id="reg-email" class="form-input" required></div>
+          <div class="form-group"><label class="form-label">Password</label><input type="password" id="reg-password" class="form-input" required></div>
+          <div class="form-group"><label class="form-label">Role</label><select id="reg-role" class="form-input"><option value="user">Guest</option><option value="company">Host</option></select></div>
+          <button type="submit" class="btn btn--primary btn--full">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script src="../js/search.js"></script>
+<script>
+// Update results count after load
+const origLoad = loadProperties;
+window.addEventListener('DOMContentLoaded', () => {
+  // parse URL params
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('city')) document.getElementById('filter-city').value = p.get('city');
+  if (p.get('type')) {
+    document.querySelectorAll('input[name="type"]').forEach(r => { if (r.value === p.get('type')) r.checked = true; });
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.classList.toggle('active', pill.dataset.type === p.get('type'));
+    });
+  }
+
+  // price range
+  const range = document.getElementById('price-range');
+  const label = document.getElementById('price-label');
+  range?.addEventListener('input', () => {
+    label.textContent = `RWF ${Number(range.value).toLocaleString()}`;
+  });
+
+  // reset
+  document.getElementById('reset-filters')?.addEventListener('click', () => {
+    document.querySelectorAll('.filter-control').forEach(el => { el.value = el.tagName === 'SELECT' ? el.options[0].value : ''; });
+    document.querySelectorAll('input[name="type"]')[0].checked = true;
+    loadProperties({});
+  });
+
+  // mobile toggle
+  document.getElementById('toggle-filters-mobile')?.addEventListener('click', () => {
+    document.getElementById('filters-sidebar').classList.toggle('show-mobile');
+  });
+});
+</script>
+</body>
+</html>

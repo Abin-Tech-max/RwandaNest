@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Host Dashboard — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="home.html" class="logo" style="font-size:1.2rem">
+        <div class="logo-icon" style="width:28px;height:28px;font-size:0.85rem">🏨</div>
+        Rwanda<span>Nest</span>
+      </a>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sb-initial">H</div>
+      <div>
+        <div class="sidebar-user-name" id="sb-name">Loading...</div>
+        <div class="sidebar-role-badge">🏢 Host</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <a href="#" class="sidebar-link active" data-panel="overview">
+        <svg class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
+      </a>
+      <a href="#" class="sidebar-link" data-panel="upload">
+        <svg class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+        Upload Property
+      </a>
+      <a href="#" class="sidebar-link" data-panel="properties">
+        <svg class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        My Properties
+      </a>
+      <div class="sidebar-section-label">Operations</div>
+      <a href="#" class="sidebar-link" data-panel="bookings">
+        <svg class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Bookings
+        <span class="sidebar-badge" id="sb-bookings-count">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-panel="analytics">
+        <svg class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </a>
+      <a href="messages.html" class="sidebar-link">
+        <svg class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Messages
+      </a>
+      <div class="sidebar-section-label">Account</div>
+      <a href="#" class="sidebar-link" data-panel="settings">
+        <svg class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-logout" id="logout-btn">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main">
+    <div class="dash-topbar">
+      <div class="dash-page-title" id="dash-page-title">Overview</div>
+      <div class="dash-topbar-actions">
+        <button class="dash-icon-btn" title="Notifications">
+          🔔
+          <span class="dash-notif-dot"></span>
+        </button>
+        <a href="home.html" class="btn btn--outline btn--sm">🏠 View Site</a>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- ── OVERVIEW PANEL ── -->
+      <div id="panel-overview">
+        <div class="stats-grid" id="host-stats">
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-label">Total Properties</div>
+              <div class="stat-value" id="stat-props">—</div>
+              <div class="stat-change up">Active listings</div>
+            </div>
+            <div class="stat-icon-wrap primary">🏠</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-label">Total Bookings</div>
+              <div class="stat-value" id="stat-bookings">—</div>
+              <div class="stat-change up">All time</div>
+            </div>
+            <div class="stat-icon-wrap gold">📅</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-label">Total Revenue</div>
+              <div class="stat-value" id="stat-revenue" style="font-size:1.4rem">—</div>
+              <div class="stat-change up">Before commission</div>
+            </div>
+            <div class="stat-icon-wrap green">💰</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-label">Avg Rating</div>
+              <div class="stat-value">4.8</div>
+              <div class="stat-change up">⭐ Excellent</div>
+            </div>
+            <div class="stat-icon-wrap blue">⭐</div>
+          </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">Recent Bookings</span>
+            <a href="#" class="btn btn--outline btn--sm" data-panel="bookings">View All</a>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Guest</th>
+                  <th>Property</th>
+                  <th>Check-in</th>
+                  <th>Check-out</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-bookings-tbody">
+                <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── UPLOAD PANEL ── -->
+      <div id="panel-upload" style="display:none">
+        <div class="upload-form">
+          <h2 style="font-family:var(--font-display);margin-bottom:2rem">Upload New Property</h2>
+          <form id="upload-property-form">
+
+            <div class="form-section">
+              <div class="form-section-title">Basic Information</div>
+              <div class="form-group">
+                <label class="form-label">Property Title *</label>
+                <input type="text" class="form-input" id="up-title" placeholder="e.g. Modern Apartment in Kimihurura" required>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Property Type *</label>
+                  <select class="form-input" id="up-type" required>
+                    <option value="">Select type</option>
+                    <option value="guest_house">🏡 Guest House</option>
+                    <option value="hotel">🏨 Hotel</option>
+                    <option value="apartment">🏢 Apartment</option>
+                    <option value="villa">🌴 Villa</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">City *</label>
+                  <select class="form-input" id="up-city" required>
+                    <option value="">Select city</option>
+                    <option>Kigali</option><option>Musanze</option><option>Rubavu</option>
+                    <option>Huye</option><option>Rusizi</option><option>Nyagatare</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Full Address</label>
+                <input type="text" class="form-input" id="up-location" placeholder="e.g. KG 123 St, Kimihurura, Kigali">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea class="form-input" id="up-desc" rows="4" placeholder="Describe your property in detail..." required></textarea>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Property Details</div>
+              <div class="form-grid cols-3">
+                <div class="form-group">
+                  <label class="form-label">Price/Night (RWF) *</label>
+                  <input type="number" class="form-input" id="up-price" placeholder="e.g. 85000" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Rooms</label>
+                  <input type="number" class="form-input" id="up-rooms" value="1" min="1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Guests</label>
+                  <input type="number" class="form-input" id="up-guests" value="2" min="1">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Amenities</div>
+              <div class="amenity-chips">
+                <div class="amenity-chip" data-amenity="WiFi">📶 WiFi</div>
+                <div class="amenity-chip" data-amenity="Kitchen">🍳 Kitchen</div>
+                <div class="amenity-chip" data-amenity="AC">❄️ AC</div>
+                <div class="amenity-chip" data-amenity="Parking">🅿️ Parking</div>
+                <div class="amenity-chip" data-amenity="Pool">🏊 Pool</div>
+                <div class="amenity-chip" data-amenity="Breakfast">🥐 Breakfast</div>
+                <div class="amenity-chip" data-amenity="Security">🔒 Security</div>
+                <div class="amenity-chip" data-amenity="TV">📺 TV</div>
+                <div class="amenity-chip" data-amenity="Garden">🌿 Garden</div>
+                <div class="amenity-chip" data-amenity="Fireplace">🔥 Fireplace</div>
+                <div class="amenity-chip" data-amenity="Spa">💆 Spa</div>
+                <div class="amenity-chip" data-amenity="Restaurant">🍽️ Restaurant</div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Property Images</div>
+              <div class="image-upload-area" id="upload-drop-area">
+                <div class="upload-icon">📸</div>
+                <p class="upload-text">Drag & drop images here, or <strong>click to browse</strong></p>
+                <p style="font-size:0.78rem;color:var(--muted);margin-top:6px">Max 10 images · JPG, PNG · Max 5MB each</p>
+                <input type="file" id="up-images" multiple accept="image/*" style="display:none">
+              </div>
+              <div id="image-previews" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem"></div>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--lg">✅ Submit Property</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── PROPERTIES PANEL ── -->
+      <div id="panel-properties" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">My Properties</span>
+            <button class="btn btn--primary btn--sm" data-panel="upload">+ Add New</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Property</th><th>Type</th><th>City</th><th>Price/Night</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="my-properties-tbody">
+                <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BOOKINGS PANEL ── -->
+      <div id="panel-bookings" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">All Bookings</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Guest</th><th>Property</th><th>Dates</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+              <tbody id="all-bookings-tbody">
+                <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ANALYTICS PANEL ── -->
+      <div id="panel-analytics" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+          <div class="chart-wrap">
+            <h4 style="margin-bottom:1rem;font-size:0.9rem;font-weight:600">Monthly Revenue (RWF)</h4>
+            <canvas id="revenue-chart"></canvas>
+          </div>
+          <div class="chart-wrap">
+            <h4 style="margin-bottom:1rem;font-size:0.9rem;font-weight:600">Bookings by Property Type</h4>
+            <canvas id="type-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS PANEL ── -->
+      <div id="panel-settings" style="display:none">
+        <div class="upload-form" style="max-width:600px">
+          <h2 style="font-family:var(--font-display);margin-bottom:2rem">Account Settings</h2>
+          <div class="form-section">
+            <div class="form-section-title">Profile Information</div>
+            <div class="form-group"><label class="form-label">Company Name</label><input type="text" class="form-input" id="settings-company-name"></div>
+            <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" rows="3" id="settings-desc"></textarea></div>
+            <div class="form-group"><label class="form-label">Location</label><input type="text" class="form-input" id="settings-location"></div>
+            <button class="btn btn--primary">Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+// Panel switching
+document.querySelectorAll('[data-panel]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const panel = link.dataset.panel;
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+
+    document.querySelectorAll('[id^="panel-"]').forEach(p => p.style.display = 'none');
+    document.getElementById(`panel-${panel}`).style.display = 'block';
+    document.getElementById('dash-page-title').textContent =
+      panel.charAt(0).toUpperCase() + panel.slice(1).replace(/-/g,' ');
+
+    if (panel === 'analytics') initCharts();
+  });
+});
+
+// Load dashboard data
+async function loadDashboard() {
+  if (!isLoggedIn() || !isRole('company')) { window.location.href = 'login.html'; return; }
+
+  const sb = document.getElementById('sb-name');
+  if (sb) sb.textContent = App.user?.name || 'Host';
+  const si = document.getElementById('sb-initial');
+  if (si) si.textContent = (App.user?.name || 'H')[0];
+
+  const res = await apiGet('/hosts/dashboard');
+  if (!res.success) return;
+
+  const { stats, recent_bookings } = res.data;
+  document.getElementById('stat-props').textContent     = stats.properties;
+  document.getElementById('stat-bookings').textContent  = stats.bookings;
+  document.getElementById('stat-revenue').textContent   = formatCurrency(stats.revenue);
+  document.getElementById('sb-bookings-count').textContent = stats.bookings;
+
+  // Recent bookings
+  const tbody = document.getElementById('recent-bookings-tbody');
+  if (recent_bookings?.length) {
+    tbody.innerHTML = recent_bookings.map(b => `
+      <tr>
+        <td>${b.guest_name}</td>
+        <td>${b.title}</td>
+        <td>${formatDate(b.check_in)}</td>
+        <td>${formatDate(b.check_out)}</td>
+        <td>${formatCurrency(b.total_price)}</td>
+        <td><span class="status-pill ${b.status}">${b.status}</span></td>
+      </tr>`).join('');
+  } else {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">No bookings yet</td></tr>`;
+  }
+}
+
+// Amenity chip selection
+document.querySelectorAll('.amenity-chip').forEach(chip => {
+  chip.addEventListener('click', () => chip.classList.toggle('selected'));
+});
+
+// Image upload preview
+document.getElementById('upload-drop-area')?.addEventListener('click', () => document.getElementById('up-images').click());
+document.getElementById('up-images')?.addEventListener('change', (e) => {
+  const previews = document.getElementById('image-previews');
+  previews.innerHTML = '';
+  Array.from(e.target.files).slice(0, 10).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      previews.insertAdjacentHTML('beforeend',
+        `<div style="width:80px;height:80px;border-radius:8px;overflow:hidden;border:2px solid var(--border)">
+          <img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">
+        </div>`);
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+// Upload form submit
+document.getElementById('upload-property-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const selected = [...document.querySelectorAll('.amenity-chip.selected')].map(c => c.dataset.amenity);
+  const payload = {
+    title: document.getElementById('up-title').value,
+    type: document.getElementById('up-type').value,
+    city: document.getElementById('up-city').value,
+    location: document.getElementById('up-location').value,
+    description: document.getElementById('up-desc').value,
+    price_per_night: document.getElementById('up-price').value,
+    rooms: document.getElementById('up-rooms').value,
+    max_guests: document.getElementById('up-guests').value,
+    amenities: selected,
+  };
+  const btn = e.target.querySelector('[type=submit]');
+  btn.textContent = 'Submitting...'; btn.disabled = true;
+  const res = await apiPost('/properties', payload);
+  if (res.success) {
+    showToast('Property submitted for review!', 'success');
+    e.target.reset();
+    document.querySelectorAll('.amenity-chip').forEach(c => c.classList.remove('selected'));
+  } else {
+    showToast(res.message || 'Failed to submit', 'error');
+  }
+  btn.textContent = '✅ Submit Property'; btn.disabled = false;
+});
+
+// Charts
+function initCharts() {
+  const revenueCtx = document.getElementById('revenue-chart')?.getContext('2d');
+  if (revenueCtx && !revenueCtx.chartInstance) {
+    new Chart(revenueCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [{ label: 'Revenue', data: [320000,450000,380000,520000,610000,480000], backgroundColor: 'rgba(200,68,26,0.8)', borderRadius: 6 }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+  }
+  const typeCtx = document.getElementById('type-chart')?.getContext('2d');
+  if (typeCtx && !typeCtx.chartInstance) {
+    new Chart(typeCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Hotels','Guest Houses','Apartments','Villas'],
+        datasets: [{ data: [35,28,22,15], backgroundColor: ['#C8441A','#D4A843','#2A7A4F','#4299E1'] }]
+      },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+</body>
+</html>

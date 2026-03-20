@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .wishlist-header { background: linear-gradient(135deg, var(--green) 0%, #1A3320 100%); padding: 48px 0; color: #fff; }
+    .wishlist-header h1 { font-family: var(--font-display); font-size: 2rem; }
+    .wishlist-header p { color: rgba(255,255,255,.65); margin-top: 8px; }
+    .wishlist-body { padding: 48px 0; }
+    .wishlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  </style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-brand">
+        <span class="brand-icon">🏡</span>
+        <span class="brand-name">Rwanda<span class="brand-accent">Nest</span></span>
+      </a>
+      <div class="nav-links" id="nav-links">
+        <a href="home.html">Home</a>
+        <a href="search.html">Explore</a>
+      </div>
+      <div class="nav-actions">
+        <div class="lang-wrapper"><span>🌍</span><select class="lang-select"><option value="en">EN</option><option value="fr">FR</option><option value="rw">RW</option><option value="sw">SW</option></select></div>
+        <div id="nav-profile" class="nav-profile" style="display:none">
+          <span class="nav-user-name"></span>
+          <div class="user-avatar-sm">U</div>
+          <a href="user-dashboard.html" class="btn btn--outline btn--sm">Dashboard</a>
+        </div>
+        <a href="login.html" id="nav-login" class="btn btn--outline btn--sm">Sign In</a>
+        <a href="register.html" id="nav-register" class="btn btn--primary btn--sm">Join Free</a>
+      </div>
+      <button class="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="wishlist-header">
+  <div class="container">
+    <h1>❤️ My Wishlist</h1>
+    <p>Properties you've saved for later</p>
+  </div>
+</div>
+
+<div class="wishlist-body">
+  <div class="container">
+    <div id="wishlist-count" style="margin-bottom:24px;color:var(--muted);font-size:.9rem;"></div>
+    <div class="wishlist-grid" id="wishlist-grid">
+      <!-- Loaded by JS -->
+    </div>
+    <div id="empty-wishlist" class="empty-state" style="display:none;">
+      <div class="empty-icon">🤍</div>
+      <h3>Your wishlist is empty</h3>
+      <p>Start exploring and save properties you love!</p>
+      <a href="search.html" class="btn btn--primary">Explore Properties</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
+    const grid = document.getElementById('wishlist-grid');
+    const empty = document.getElementById('empty-wishlist');
+    const count = document.getElementById('wishlist-count');
+    grid.innerHTML = '<div class="skeleton" style="height:300px;border-radius:14px;"></div>'.repeat(3);
+    const res = await apiGet('/wishlist');
+    if (res.success && res.data.length > 0) {
+      count.textContent = `${res.data.length} saved propert${res.data.length === 1 ? 'y' : 'ies'}`;
+      grid.innerHTML = res.data.map(p => buildPropertyCard(p)).join('');
+    } else {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>

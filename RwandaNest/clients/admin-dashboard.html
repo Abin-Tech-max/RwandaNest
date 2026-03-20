@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dashboard-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="home.html" class="logo" style="font-size:1.2rem">
+        <div class="logo-icon" style="width:28px;height:28px;font-size:0.85rem">🏨</div>
+        Rwanda<span>Nest</span>
+      </a>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" style="background:var(--gold);color:var(--dark)">A</div>
+      <div>
+        <div class="sidebar-user-name">Admin</div>
+        <div class="sidebar-role-badge" style="background:rgba(212,168,67,0.2);border-color:rgba(212,168,67,0.4);color:var(--gold-light)">⚡ Super Admin</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Overview</div>
+      <a href="#" class="sidebar-link active" data-panel="overview">📊 Dashboard</a>
+      <div class="sidebar-section-label">Management</div>
+      <a href="#" class="sidebar-link" data-panel="users">👥 Users</a>
+      <a href="#" class="sidebar-link" data-panel="companies">🏢 Companies</a>
+      <a href="#" class="sidebar-link" data-panel="properties">🏠 Properties</a>
+      <a href="#" class="sidebar-link" data-panel="bookings">📅 Bookings</a>
+      <a href="#" class="sidebar-link" data-panel="payments">💳 Payments</a>
+      <div class="sidebar-section-label">Content</div>
+      <a href="#" class="sidebar-link" data-panel="reviews">⭐ Reviews</a>
+      <a href="#" class="sidebar-link" data-panel="promotions">🎁 Promotions</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-logout" id="logout-btn">🚪 Logout</div>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <div class="dash-topbar">
+      <div class="dash-page-title" id="dash-page-title">Admin Dashboard</div>
+      <div class="dash-topbar-actions">
+        <span style="font-size:0.82rem;color:var(--muted)">RwandaNest Admin Panel</span>
+        <a href="home.html" class="btn btn--outline btn--sm">🏠 View Site</a>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- OVERVIEW -->
+      <div id="panel-overview">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-info"><div class="stat-label">Total Users</div><div class="stat-value" id="a-users">—</div><div class="stat-change up">↑ Active accounts</div></div>
+            <div class="stat-icon-wrap primary">👥</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info"><div class="stat-label">Companies</div><div class="stat-value" id="a-companies">—</div><div class="stat-change up">↑ Verified hosts</div></div>
+            <div class="stat-icon-wrap gold">🏢</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info"><div class="stat-label">Properties</div><div class="stat-value" id="a-properties">—</div><div class="stat-change up">↑ Active listings</div></div>
+            <div class="stat-icon-wrap green">🏠</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info"><div class="stat-label">Total Bookings</div><div class="stat-value" id="a-bookings">—</div><div class="stat-change up">↑ All time</div></div>
+            <div class="stat-icon-wrap blue">📅</div>
+          </div>
+          <div class="stat-card" style="grid-column:span 2">
+            <div class="stat-info"><div class="stat-label">Platform Revenue</div><div class="stat-value" id="a-revenue" style="font-size:1.5rem">—</div><div class="stat-change up">Total commissions earned</div></div>
+            <div class="stat-icon-wrap green">💰</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem">
+          <div class="chart-wrap">
+            <h4 style="margin-bottom:1rem;font-size:0.9rem;font-weight:600">Revenue & Bookings Overview</h4>
+            <canvas id="admin-revenue-chart"></canvas>
+          </div>
+          <div class="chart-wrap">
+            <h4 style="margin-bottom:1rem;font-size:0.9rem;font-weight:600">User Roles</h4>
+            <canvas id="admin-roles-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div id="panel-users" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">All Users</span>
+            <input type="text" placeholder="🔍 Search users..." style="padding:7px 14px;border:1.5px solid var(--border);border-radius:var(--radius-full);font-size:0.85rem;outline:none;width:220px" id="search-users">
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="users-tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPANIES -->
+      <div id="panel-companies" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">All Companies</span></div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Company</th><th>Owner</th><th>Location</th><th>Plan</th><th>Verified</th><th>Joined</th><th>Actions</th></tr></thead>
+              <tbody id="companies-tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROPERTIES -->
+      <div id="panel-properties" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">All Properties</span></div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Title</th><th>Company</th><th>Type</th><th>City</th><th>Price/Night</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="properties-tbody"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOKINGS -->
+      <div id="panel-bookings" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">All Bookings</span></div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Guest</th><th>Property</th><th>Dates</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+              <tbody id="bookings-tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div id="panel-payments" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">Revenue Analytics</span></div>
+          <div class="dash-card-body">
+            <div class="chart-wrap" style="margin-bottom:1.5rem">
+              <canvas id="payments-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div id="panel-reviews" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">All Reviews</span></div>
+          <div class="dash-card-body" id="reviews-list">Loading...</div>
+        </div>
+      </div>
+
+      <!-- PROMOTIONS -->
+      <div id="panel-promotions" style="display:none">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">Active Promotions</span></div>
+          <div class="dash-card-body" id="promotions-list">Loading...</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+if (!isLoggedIn() || !isRole('admin')) {
+  window.location.href = 'home.html';
+}
+
+document.querySelectorAll('[data-panel]').forEach(link => {
+  link.addEventListener('click', async e => {
+    e.preventDefault();
+    const panel = link.dataset.panel;
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('[id^="panel-"]').forEach(p => p.style.display = 'none');
+    document.getElementById(`panel-${panel}`).style.display = '';
+    document.getElementById('dash-page-title').textContent = link.textContent.trim().replace(/^[^\w]*/, '');
+
+    const loaders = {
+      users:      loadUsers,
+      companies:  loadCompanies,
+      properties: loadAllProperties,
+      bookings:   loadAllBookings,
+      payments:   loadPayments,
+      reviews:    loadReviews,
+      promotions: loadPromotions,
+      overview:   () => { initAdminCharts(); loadAdminStats(); },
+    };
+    loaders[panel]?.();
+  });
+});
+
+async function loadAdminStats() {
+  // Demo stats
+  document.getElementById('a-users').textContent       = '1,243';
+  document.getElementById('a-companies').textContent   = '87';
+  document.getElementById('a-properties').textContent  = '512';
+  document.getElementById('a-bookings').textContent    = '3,891';
+  document.getElementById('a-revenue').textContent     = 'RWF 12,450,000';
+  initAdminCharts();
+}
+
+function initAdminCharts() {
+  const rCtx = document.getElementById('admin-revenue-chart')?.getContext('2d');
+  if (rCtx && !window._adminRevenueChart) {
+    window._adminRevenueChart = new Chart(rCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [
+          { label: 'Revenue (RWF)', data: [800000,950000,1100000,900000,1300000,1500000,1200000,1800000,1600000,2100000,1900000,2300000], borderColor: 'var(--primary)', backgroundColor: 'rgba(200,68,26,0.08)', fill: true, tension: 0.4 },
+          { label: 'Bookings', data: [80,95,110,90,130,150,120,180,160,210,190,230], borderColor: 'var(--gold)', backgroundColor: 'transparent', tension: 0.4, yAxisID: 'y2' }
+        ]
+      },
+      options: { scales: { y: { beginAtZero: true }, y2: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } } } }
+    });
+  }
+  const rolesCtx = document.getElementById('admin-roles-chart')?.getContext('2d');
+  if (rolesCtx && !window._adminRolesChart) {
+    window._adminRolesChart = new Chart(rolesCtx, {
+      type: 'pie',
+      data: {
+        labels: ['Guests','Hosts','Admins'],
+        datasets: [{ data: [1130, 110, 3], backgroundColor: ['var(--primary)','var(--gold)','var(--green)'] }]
+      },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+}
+
+async function loadUsers() {
+  const res = await apiGet('/users');
+  const tbody = document.getElementById('users-tbody');
+  if (res.success && res.data?.length) {
+    tbody.innerHTML = res.data.map(u => `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td style="color:var(--muted)">${u.email}</td>
+        <td><span class="status-pill ${u.role === 'admin' ? 'verified' : u.role === 'company' ? 'confirmed' : 'pending'}">${u.role}</span></td>
+        <td>${u.phone || '—'}</td>
+        <td>${formatDate(u.created_at)}</td>
+        <td><span class="status-pill ${u.is_banned ? 'cancelled' : 'confirmed'}">${u.is_banned ? 'Banned' : 'Active'}</span></td>
+        <td class="admin-actions">
+          <button class="btn btn--outline btn--sm" onclick="toggleBan(${u.id})">${u.is_banned ? 'Unban' : 'Ban'}</button>
+        </td>
+      </tr>`).join('');
+  } else {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No users found</td></tr>`;
+  }
+}
+
+async function loadCompanies() {
+  const res = await apiGet('/hosts/companies');
+  const tbody = document.getElementById('companies-tbody');
+  if (res.success && res.data?.length) {
+    tbody.innerHTML = res.data.map(c => `
+      <tr>
+        <td><strong>${c.company_name}</strong></td>
+        <td>${c.name}</td>
+        <td>${c.location || '—'}</td>
+        <td><span class="status-pill pending">${c.subscription_type}</span></td>
+        <td><span class="status-pill ${c.verified ? 'confirmed' : 'cancelled'}">${c.verified ? '✅ Verified' : '❌ Unverified'}</span></td>
+        <td>${formatDate(c.created_at)}</td>
+        <td class="admin-actions">
+          <button class="btn btn--primary btn--sm" onclick="toggleVerify(${c.id})">${c.verified ? 'Unverify' : 'Verify'}</button>
+        </td>
+      </tr>`).join('');
+  }
+}
+
+async function loadAllProperties() {
+  const res = await apiGet('/properties?limit=50');
+  const tbody = document.getElementById('properties-tbody');
+  if (res.success && res.data?.length) {
+    tbody.innerHTML = res.data.map(p => `
+      <tr>
+        <td><strong>${p.title}</strong></td>
+        <td style="color:var(--muted)">${p.company_name || '—'}</td>
+        <td>${typeLabel(p.type)}</td>
+        <td>${p.city}</td>
+        <td>${formatCurrency(p.price_per_night)}</td>
+        <td>⭐ ${Number(p.rating).toFixed(1)}</td>
+        <td><span class="status-pill ${p.is_active ? 'confirmed' : 'cancelled'}">${p.is_active ? 'Active' : 'Inactive'}</span></td>
+        <td class="admin-actions">
+          <a href="room.html?id=${p.id}" class="btn btn--outline btn--sm">View</a>
+        </td>
+      </tr>`).join('');
+  }
+}
+
+async function loadAllBookings() {
+  // Demo data
+  document.getElementById('bookings-tbody').innerHTML = `
+    <tr><td>#1001</td><td>Keza Umutoni</td><td>Kigali City View Apartment</td><td>Dec 10 – Dec 15</td><td>RWF 425,000</td><td><span class="status-pill confirmed">Paid</span></td><td><span class="status-pill confirmed">Confirmed</span></td></tr>
+    <tr><td>#1002</td><td>James Odhiambo</td><td>Volcanoes Lodge Villa</td><td>Dec 20 – Dec 22</td><td>RWF 300,000</td><td><span class="status-pill pending">Pending</span></td><td><span class="status-pill pending">Pending</span></td></tr>`;
+}
+
+async function loadPayments() {
+  const res = await apiGet('/payments/admin/revenue');
+  const pCtx = document.getElementById('payments-chart')?.getContext('2d');
+  if (pCtx && res.success && res.data?.length) {
+    new Chart(pCtx, {
+      type: 'bar',
+      data: {
+        labels: res.data.map(r => r.month),
+        datasets: [
+          { label: 'Revenue', data: res.data.map(r => r.total), backgroundColor: 'rgba(200,68,26,0.8)', borderRadius: 6 },
+          { label: 'Commission', data: res.data.map(r => r.commission), backgroundColor: 'rgba(212,168,67,0.8)', borderRadius: 6 }
+        ]
+      },
+      options: { plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+    });
+  }
+}
+
+async function loadReviews() {
+  // Demo
+  document.getElementById('reviews-list').innerHTML = `
+    <div style="padding:1rem;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Keza Umutoni</strong> on <em>Kigali City View Apartment</em> · ⭐⭐⭐⭐⭐</div>
+        <button class="btn btn--outline btn--sm" style="color:#e53e3e;border-color:#e53e3e">Remove</button>
+      </div>
+      <p style="color:var(--mid);font-size:0.88rem;margin-top:0.5rem">"Absolutely amazing stay! The view of Kigali at night was breathtaking."</p>
+    </div>`;
+}
+
+async function loadPromotions() {
+  const res = await apiGet('/promotions');
+  const container = document.getElementById('promotions-list');
+  if (res.success && res.data?.length) {
+    container.innerHTML = res.data.map(p => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem;border-bottom:1px solid var(--border)">
+        <div>
+          <strong>${p.title}</strong> — ${p.discount_percent}% off
+          <div style="font-size:0.82rem;color:var(--muted)">${p.title_prop} · Valid until ${formatDate(p.valid_until)}</div>
+        </div>
+        <span class="status-pill confirmed">Active</span>
+      </div>`).join('');
+  } else {
+    container.innerHTML = '<p style="color:var(--muted);padding:1rem">No active promotions</p>';
+  }
+}
+
+async function toggleBan(id) {
+  const res = await apiPatch(`/users/${id}/ban`);
+  if (res.success) { showToast('User status updated', 'success'); loadUsers(); }
+}
+
+async function toggleVerify(id) {
+  const res = await apiPatch(`/hosts/companies/${id}/verify`);
+  if (res.success) { showToast('Company verification updated', 'success'); loadCompanies(); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadAdminStats();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Booking — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { padding-top: 72px; background: var(--lighter); }
+    .booking-layout { display: grid; grid-template-columns: 1fr 380px; gap: 2.5rem; padding: 3rem 0 5rem; align-items: start; }
+
+    .booking-steps { display: flex; align-items: center; gap: 0; margin-bottom: 2.5rem; }
+    .booking-step { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: var(--white); display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; }
+    .step-label { color: var(--dark); }
+    .step-divider { flex: 1; height: 1px; background: var(--border); margin: 0 0.75rem; }
+
+    .booking-section { background: var(--white); border-radius: var(--radius-xl); border: 1px solid var(--border); padding: 2rem; margin-bottom: 1.5rem; }
+    .booking-section-title { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+
+    .payment-methods { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+    .payment-method {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .payment-method:hover { border-color: var(--primary); }
+    .payment-method.selected { border-color: var(--primary); background: rgba(200,68,26,0.05); }
+    .payment-method input { display: none; }
+    .payment-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .payment-name { font-size: 0.82rem; font-weight: 600; color: var(--dark); }
+    .payment-desc { font-size: 0.72rem; color: var(--muted); }
+
+    .summary-card { background: var(--white); border-radius: var(--radius-xl); border: 1px solid var(--border); overflow: hidden; position: sticky; top: 88px; box-shadow: var(--shadow-md); }
+    .summary-img { height: 200px; }
+    .summary-img img { width: 100%; height: 100%; object-fit: cover; }
+    .summary-body { padding: 1.5rem; }
+    .summary-type { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); margin-bottom: 0.3rem; }
+    .summary-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--dark); margin-bottom: 0.3rem; }
+    .summary-location { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.2rem; }
+    .summary-dates { background: var(--lighter); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.2rem; }
+    .summary-dates-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .summary-dates-row:last-child { margin-bottom: 0; }
+    .summary-price-table { border-top: 1px solid var(--border); padding-top: 1rem; }
+    .price-row { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--mid); margin-bottom: 6px; }
+    .price-row--total { border-top: 1.5px solid var(--border); padding-top: 8px; margin-top: 4px; font-weight: 700; color: var(--dark); font-size: 1rem; }
+
+    .confirmation-panel { text-align: center; padding: 2rem; }
+    .confirm-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+    @media (max-width: 900px) {
+      .booking-layout { grid-template-columns: 1fr; }
+      .summary-card { position: static; }
+    }
+    @media (max-width: 480px) {
+      .payment-methods { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar scrolled" style="position:fixed">
+  <a href="home.html" class="logo"><div class="logo-icon">🏨</div>Rwanda<span>Nest</span></a>
+  <div class="nav-actions">
+    <div id="nav-profile" style="display:none;align-items:center"><a href="user-dashboard.html" class="btn btn--outline btn--sm">👤 <span class="nav-user-name"></span></a></div>
+    <button class="btn btn--outline btn--sm" id="nav-login" data-modal-open="auth-modal">Log in</button>
+  </div>
+</nav>
+
+<!-- BOOKING STEPS -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:1rem 5%">
+  <div class="container">
+    <div class="booking-steps">
+      <div class="booking-step">
+        <div class="step-num">1</div>
+        <span class="step-label">Choose Property</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="booking-step">
+        <div class="step-num">2</div>
+        <span class="step-label">Your Details</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="booking-step">
+        <div class="step-num">3</div>
+        <span class="step-label">Payment</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="booking-step">
+        <div class="step-num" style="background:var(--border);color:var(--muted)">4</div>
+        <span class="step-label" style="color:var(--muted)">Confirmed</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="booking-layout">
+    <!-- LEFT -->
+    <div>
+      <!-- Confirmation Panel (shown after booking) -->
+      <div id="booking-confirmation" style="display:none" class="booking-section"></div>
+
+      <!-- Booking Form -->
+      <form id="booking-form">
+        <!-- Dates -->
+        <div class="booking-section">
+          <h3 class="booking-section-title">📅 Stay Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Check-in Date</label>
+              <input type="date" id="book-checkin" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Check-out Date</label>
+              <input type="date" id="book-checkout" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Number of Guests</label>
+            <select id="book-guests" class="form-input">
+              <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Special Requests (optional)</label>
+            <textarea id="book-requests" class="form-input" rows="3" placeholder="Any special requirements? e.g. early check-in, dietary needs..."></textarea>
+          </div>
+        </div>
+
+        <!-- Guest Info -->
+        <div class="booking-section">
+          <h3 class="booking-section-title">👤 Guest Information</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="book-name" class="form-input" placeholder="As per ID" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" id="book-phone" class="form-input" placeholder="+250...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="book-email" class="form-input" placeholder="Confirmation will be sent here">
+          </div>
+        </div>
+
+        <!-- Payment -->
+        <div class="booking-section">
+          <h3 class="booking-section-title">💳 Payment Method</h3>
+          <div class="payment-methods">
+            <label class="payment-method selected" onclick="selectPayment(this,'momo')">
+              <input type="radio" name="payment" value="momo" id="book-payment" checked>
+              <div class="payment-icon">📱</div>
+              <div class="payment-name">MTN MoMo</div>
+              <div class="payment-desc">Pay with Mobile Money</div>
+            </label>
+            <label class="payment-method" onclick="selectPayment(this,'card')">
+              <input type="radio" name="payment" value="card">
+              <div class="payment-icon">💳</div>
+              <div class="payment-name">Bank Card</div>
+              <div class="payment-desc">Visa / Mastercard</div>
+            </label>
+            <label class="payment-method" onclick="selectPayment(this,'cash')">
+              <input type="radio" name="payment" value="cash">
+              <div class="payment-icon">💵</div>
+              <div class="payment-name">Cash on Arrival</div>
+              <div class="payment-desc">Pay at check-in</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Price breakdown (filled by JS) -->
+        <div id="price-breakdown"></div>
+
+        <button type="submit" class="btn btn--primary btn--full btn--lg" style="margin-top:0.5rem">
+          🔒 Confirm Booking
+        </button>
+        <p style="text-align:center;font-size:0.78rem;color:var(--muted);margin-top:0.75rem">
+          🔒 Secured by RwandaNest · Free cancellation up to 24hrs before check-in
+        </p>
+      </form>
+    </div>
+
+    <!-- RIGHT — SUMMARY CARD -->
+    <div>
+      <div class="summary-card">
+        <div class="summary-img" id="booking-property-summary">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <div class="modal-header"><h3 class="modal-title">Sign In to Book</h3><button class="modal-close" data-modal-close="auth-modal">✕</button></div>
+    <div class="modal-body">
+      <form id="login-form">
+        <div class="form-group"><label class="form-label">Email</label><input type="email" id="login-email" class="form-input" required></div>
+        <div class="form-group"><label class="form-label">Password</label><input type="password" id="login-password" class="form-input" required></div>
+        <button type="submit" class="btn btn--primary btn--full">Sign In</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script src="../js/booking.js"></script>
+<script>
+function selectPayment(el, val) {
+  document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('book-payment').value = val;
+}
+
+// Pre-fill from URL params
+document.addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('checkin'))  document.getElementById('book-checkin').value  = p.get('checkin');
+  if (p.get('checkout')) document.getElementById('book-checkout').value = p.get('checkout');
+
+  // Pre-fill user info
+  if (App.user) {
+    if (document.getElementById('book-name'))  document.getElementById('book-name').value  = App.user.name;
+    if (document.getElementById('book-email')) document.getElementById('book-email').value = App.user.email;
+    if (document.getElementById('book-phone')) document.getElementById('book-phone').value = App.user.phone || '';
+  }
+});
+</script>
+</body>
+</html>

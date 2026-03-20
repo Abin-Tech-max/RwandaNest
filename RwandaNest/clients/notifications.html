@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — RwandaNest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .notifs-header { background: linear-gradient(135deg, var(--green) 0%, #1A3320 100%); padding: 48px 0; color: #fff; }
+    .notifs-header h1 { font-family: var(--font-display); font-size: 2rem; }
+    .notifs-body { padding: 48px 0; }
+    .notif-list { display: flex; flex-direction: column; gap: 12px; max-width: 700px; }
+    .notif-item {
+      background: var(--white); border-radius: var(--radius-md); padding: 20px 24px;
+      border: 1px solid var(--border); display: flex; align-items: flex-start; gap: 16px;
+      transition: all .2s; cursor: pointer;
+    }
+    .notif-item.unread { border-left: 4px solid var(--primary); background: #FFF8F5; }
+    .notif-item:hover { box-shadow: var(--shadow-md); transform: translateX(4px); }
+    .notif-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .notif-icon.booking { background: rgba(42,122,79,.1); }
+    .notif-icon.review { background: rgba(212,168,67,.1); }
+    .notif-icon.system { background: rgba(200,68,26,.1); }
+    .notif-icon.message { background: rgba(59,130,246,.1); }
+    .notif-body { flex: 1; }
+    .notif-title { font-weight: 600; font-size: .9rem; color: var(--dark); margin-bottom: 4px; }
+    .notif-message { font-size: .85rem; color: var(--muted); line-height: 1.5; }
+    .notif-time { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-top: 6px; flex-shrink: 0; }
+    .notif-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; max-width: 700px; }
+  </style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="container"><div class="nav-inner">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon">🏡</span><span class="brand-name">Rwanda<span class="brand-accent">Nest</span></span></a>
+    <div class="nav-actions">
+      <a href="user-dashboard.html" class="btn btn--outline btn--sm">← Dashboard</a>
+    </div>
+  </div></div>
+</nav>
+
+<div class="notifs-header">
+  <div class="container">
+    <h1>🔔 Notifications</h1>
+    <p>Stay updated on your bookings, messages, and more</p>
+  </div>
+</div>
+
+<div class="notifs-body">
+  <div class="container">
+    <div class="notif-toolbar">
+      <span id="notif-count" style="font-size:.9rem;color:var(--muted);"></span>
+      <button class="btn btn--outline btn--sm" onclick="markAllRead()">✓ Mark all read</button>
+    </div>
+    <div class="notif-list" id="notif-list">
+      <div class="skeleton" style="height:80px;border-radius:14px;"></div>
+      <div class="skeleton" style="height:80px;border-radius:14px;"></div>
+      <div class="skeleton" style="height:80px;border-radius:14px;"></div>
+    </div>
+    <div id="empty-notifs" class="empty-state" style="display:none;">
+      <div class="empty-icon">🔕</div>
+      <h3>No notifications yet</h3>
+      <p>You'll see booking updates and messages here.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/main.js"></script>
+<script>
+  const icons = { booking: '🏨', review: '⭐', system: '📢', message: '💬', promotion: '🎁' };
+
+  async function loadNotifs() {
+    if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
+    const res = await apiGet('/notifications');
+    const list = document.getElementById('notif-list');
+    const empty = document.getElementById('empty-notifs');
+    const countEl = document.getElementById('notif-count');
+
+    if (res.success && res.data.length > 0) {
+      const unread = res.data.filter(n => !n.read_status).length;
+      countEl.textContent = unread > 0 ? `${unread} unread notification${unread > 1 ? 's' : ''}` : 'All caught up!';
+      list.innerHTML = res.data.map(n => `
+        <div class="notif-item ${n.read_status ? '' : 'unread'}" onclick="markRead(${n.id}, this)">
+          <div class="notif-icon ${n.type}">${icons[n.type] || '🔔'}</div>
+          <div class="notif-body">
+            <div class="notif-title">${n.title || 'Notification'}</div>
+            <div class="notif-message">${n.message}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+            <div class="notif-time">${timeAgo(n.created_at)}</div>
+            ${!n.read_status ? '<div class="unread-dot"></div>' : ''}
+          </div>
+        </div>`).join('');
+    } else {
+      list.innerHTML = '';
+      empty.style.display = 'block';
+    }
+  }
+
+  async function markRead(id, el) {
+    await apiPatch(`/notifications/${id}/read`);
+    el.classList.remove('unread');
+    el.querySelector('.unread-dot')?.remove();
+  }
+
+  async function markAllRead() {
+    await apiPatch('/notifications/read-all');
+    document.querySelectorAll('.notif-item').forEach(el => {
+      el.classList.remove('unread');
+      el.querySelector('.unread-dot')?.remove();
+    });
+    showToast('All notifications marked as read', 'success');
+    document.getElementById('notif-count').textContent = 'All caught up!';
+  }
+
+  function timeAgo(dateStr) {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    return `${Math.floor(hrs / 24)}d ago`;
+  }
+
+  document.addEventListener('DOMContentLoaded', loadNotifs);
+</script>
+</body>
+</html>
